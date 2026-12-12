@@ -26,6 +26,16 @@ docker compose run --rm --no-deps backend python -c "from cryptography.fernet im
 docker compose up -d --build
 ```
 
+**Alternative ohne lokalen Build** – fertige Images aus der GitHub Container Registry (amd64 und arm64):
+
+```bash
+cp .env.example .env
+docker compose pull
+docker compose run --rm --no-deps backend python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# Ausgabe in .env bei ENCRYPTION_KEY eintragen
+docker compose up -d --no-build
+```
+
 Danach **http://localhost:8192** öffnen (nur vom eigenen Rechner aus erreichbar):
 
 1. Unter **Server-Profile** Quell- und Zielserver anlegen. Ein leerer Port bedeutet Standard-Port: 993 bei SSL, 143 bei STARTTLS oder ohne Verschlüsselung.
@@ -46,6 +56,12 @@ Backend (`.env`):
 | `LOG_LEVEL` | nein | `INFO` | Log-Level des Backends |
 | `CANCEL_GRACE_SECONDS` | nein | `10` | Wartezeit nach SIGTERM bis SIGKILL beim Abbrechen |
 | `IMAPSYNC_BIN` | nein | `imapsync` | Pfad zum imapsync-Binary |
+
+Docker Compose (`.env`):
+
+| Name | Pflicht | Default | Beschreibung |
+|---|---|---|---|
+| `IMAGE_TAG` | nein | `latest` | Tag der GHCR-Images, z. B. `1.0.0` |
 
 Frontend:
 
@@ -117,6 +133,18 @@ frontend/
 
 Ein Job gilt als „Fehlgeschlagen“, sobald imapsync mit einem Exit-Code ungleich 0 endet – auch wenn der Großteil übertragen wurde. Die Ursachen stehen am Ende des Live-Logs (`Err x/y: …`). Häufig: `114 EXIT_ERR_APPEND` (Ziel lehnt einzelne Mails oder Ordner ab, siehe Tipps unten), `16`/`161` (Login fehlgeschlagen).
 
+### CI / Images
+
+`.github/workflows/docker-publish.yml` testet und baut beide Images nativ für amd64 und arm64. Das Frontend nutzt Node 24 LTS (`frontend/Dockerfile`).
+
+| Auslöser | Ergebnis |
+|---|---|
+| Pull Request | nur Build und Tests, kein Push |
+| Push auf `main` | Tags `latest` und `sha-<commit>` |
+| Git-Tag `vX.Y.Z` | Tags `X.Y.Z`, `X.Y`, `latest` und `sha-<commit>` (Build ohne Cache) |
+
+Images: `ghcr.io/mlandf/imapsync-manager-backend` und `ghcr.io/mlandf/imapsync-manager-frontend`.
+
 ## 6. Abhängigkeiten & Begründung
 
 | Library | Warum |
@@ -152,7 +180,7 @@ Die Backend-Tests verwenden ein gefälschtes imapsync (`backend/tests/fake_imaps
 
 ## Lizenz
 
-[MIT](LICENSE) – gilt für den Code dieses Repos. imapsync selbst wird beim Docker-Build von [github.com/imapsync/imapsync](https://github.com/imapsync/imapsync) geladen und steht unter seiner eigenen Lizenz (NOLIMIT Public License). Es ist nicht Teil dieses Repos.
+[MIT](LICENSE) – gilt für den Code dieses Repos. imapsync selbst wird beim Docker-Build von [github.com/imapsync/imapsync](https://github.com/imapsync/imapsync) geladen und steht unter seiner eigenen Lizenz (NOLIMIT Public License). Es ist nicht Teil dieses Repos, aber im veröffentlichten Backend-Image enthalten.
 
 ## Tipps für bestimmte Server
 

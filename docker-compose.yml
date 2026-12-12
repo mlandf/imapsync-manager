@@ -1,5 +1,6 @@
 services:
   backend:
+    image: ghcr.io/mlandf/imapsync-manager-backend:${IMAGE_TAG:-latest}
     build: ./backend
     restart: unless-stopped
     env_file: .env
@@ -11,6 +12,7 @@ services:
       - "8000"
 
   frontend:
+    image: ghcr.io/mlandf/imapsync-manager-frontend:${IMAGE_TAG:-latest}
     build: ./frontend
     restart: unless-stopped
     environment:
