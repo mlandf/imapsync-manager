@@ -14,6 +14,18 @@
 
 Eine Web-Oberfläche für [imapsync](https://imapsync.lamiral.info/), mit der sich IMAP-Postfächer zwischen verschiedenen Servern synchronisieren lassen. IMAP-Server werden einmalig als **Profil** angelegt (Hostname/IP, Port, Verschlüsselung). **Sync-Jobs** greifen auf diese Profile zurück und laufen parallel (Standard: max. 5, weitere warten in der Warteschlange). Für jeden Job gibt es eine Live-Fortschrittsanzeige und ein Live-Log. Die Oberfläche ist auf Deutsch, Englisch ist umschaltbar.
 
+### Screenshots
+
+| Sync-Jobs | Job-Details mit Live-Log |
+|---|---|
+| ![Sync-Jobs-Liste](docs/screenshots/sync-jobs.png) | ![Job-Details](docs/screenshots/job-details.png) |
+
+| Neuer Job | Server-Profile |
+|---|---|
+| ![Neuer Job](docs/screenshots/neuer-job.png) | ![Server-Profile](docs/screenshots/server-profile.png) |
+
+Die Screenshots zeigen Demo-Daten mit fiktiven Servern; die Jobs schlagen dabei absichtlich fehl, weil keine echten Server erreichbar sind.
+
 ## 2. Quickstart
 
 Voraussetzung: Docker mit Docker Compose.
